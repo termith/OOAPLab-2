@@ -1,6 +1,7 @@
 #include <string>
 
 class Term {
+public:
   virtual Term reduce();
 };
 
@@ -16,12 +17,12 @@ class Zero : public Term {};
 
 class Add : public Term {
 public:
-  Add(const Term& lhs, const Term& rhs) : lhs_(lhs), rhs_(rhs) {}
+  Add(const Term &lhs, const Term &rhs) : lhs_(lhs), rhs_(rhs) {}
   Term reduce() {
     if (std::is_same<decltype(rhs_), Zero>::value) {
-        return lhs_;
+      return lhs_;
     } else if (std::is_same<decltype(lhs_), Zero>::value) {
-        return rhs_;
+      return rhs_;
     }
     return *this;
   };
@@ -32,9 +33,12 @@ private:
 };
 
 int main() {
-    Var named_term = Var("name");
-    Zero zero = Zero();
-    Add add_zero(named_term, zero);
-    add_zero.reduce();
-    return 0;
+  Var named_term = Var("name");
+  Zero zero = Zero();
+  // Тут применяется динамическое связывание
+  // У named_term и zero вызовется метод reduce базового класса Term
+  Add add_zero(named_term.reduce(), zero.reduce());
+  // А здесь - Add
+  add_zero.reduce();
+  return 0;
 }
